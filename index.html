@@ -1,0 +1,1455 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Home Kitchen Vinohrady | Praha</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,300;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #f5ede0;
+    --warm: #e8d5b7;
+    --brown: #6b4226;
+    --espresso: #2c1a0e;
+    --gold: #c8943a;
+    --gold-light: #e8b86d;
+    --sage: #7a9e7e;
+    --rust: #c0472a;
+    --off-white: #faf7f2;
+    --text: #1e120a;
+    --muted: #8a6e5a;
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--off-white);
+    color: var(--text);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* ── CUSTOM CURSOR ── */
+  .cursor {
+    width: 12px; height: 12px;
+    background: var(--gold);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 9999;
+    transition: transform 0.15s ease, background 0.2s;
+    transform: translate(-50%, -50%);
+  }
+  .cursor-ring {
+    width: 38px; height: 38px;
+    border: 1.5px solid var(--gold);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 9998;
+    transition: transform 0.4s cubic-bezier(.25,.46,.45,.94), opacity 0.3s;
+    transform: translate(-50%, -50%);
+  }
+  body:hover .cursor-ring { opacity: 1; }
+  a:hover ~ .cursor, button:hover ~ .cursor { transform: translate(-50%,-50%) scale(2.5); background: var(--rust); }
+
+  /* ── LOADER ── */
+  #loader {
+    position: fixed; inset: 0;
+    background: var(--espresso);
+    z-index: 10000;
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column;
+    animation: loaderOut 0.6s ease 2.8s forwards;
+  }
+  .loader-text {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 6vw, 5rem);
+    color: var(--cream);
+    overflow: hidden;
+    letter-spacing: 0.05em;
+  }
+  .loader-text span {
+    display: inline-block;
+    transform: translateY(100%);
+    animation: slideUp 0.7s cubic-bezier(.22,1,.36,1) forwards;
+  }
+  .loader-text span:nth-child(1) { animation-delay: 0.1s; }
+  .loader-text span:nth-child(2) { animation-delay: 0.2s; }
+  .loader-text span:nth-child(3) { animation-delay: 0.3s; color: var(--gold); }
+  .loader-text span:nth-child(4) { animation-delay: 0.4s; }
+  .loader-text span:nth-child(5) { animation-delay: 0.5s; }
+  .loader-subtitle {
+    font-size: 0.85rem;
+    letter-spacing: 0.35em;
+    color: var(--warm);
+    margin-top: 1rem;
+    opacity: 0;
+    animation: fadeIn 0.5s ease 1.2s forwards;
+    text-transform: uppercase;
+  }
+  .loader-line {
+    width: 0; height: 1px;
+    background: var(--gold);
+    margin-top: 2rem;
+    animation: lineGrow 1s ease 0.9s forwards;
+  }
+  @keyframes slideUp { to { transform: translateY(0); } }
+  @keyframes fadeIn { to { opacity: 1; } }
+  @keyframes lineGrow { to { width: 200px; } }
+  @keyframes loaderOut {
+    to { transform: translateY(-100%); opacity: 0; pointer-events: none; }
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 1000;
+    padding: 1.2rem 3rem;
+    display: flex; align-items: center; justify-content: space-between;
+    transition: background 0.4s, backdrop-filter 0.4s, padding 0.3s;
+  }
+  nav.scrolled {
+    background: rgba(44,26,14,0.92);
+    backdrop-filter: blur(12px);
+    padding: 0.8rem 3rem;
+  }
+  .nav-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    color: var(--cream);
+    text-decoration: none;
+    letter-spacing: 0.02em;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .nav-logo .dot { color: var(--gold); }
+  .nav-links { display: flex; gap: 2rem; align-items: center; }
+  .nav-links a {
+    color: var(--warm);
+    text-decoration: none;
+    font-size: 0.82rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    transition: color 0.25s;
+    position: relative;
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute; bottom: -4px; left: 0;
+    width: 0; height: 1px;
+    background: var(--gold);
+    transition: width 0.3s;
+  }
+  .nav-links a:hover { color: var(--gold); }
+  .nav-links a:hover::after { width: 100%; }
+  .lang-select {
+    display: flex; gap: 0.4rem;
+  }
+  .lang-btn {
+    background: none; border: 1px solid rgba(200,148,58,0.3);
+    color: var(--warm); padding: 0.2rem 0.5rem;
+    border-radius: 3px; cursor: pointer;
+    font-size: 0.7rem; letter-spacing: 0.08em;
+    transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .lang-btn.active, .lang-btn:hover {
+    background: var(--gold); color: var(--espresso); border-color: var(--gold);
+  }
+  .hamburger {
+    display: none; flex-direction: column; gap: 5px;
+    cursor: pointer; padding: 4px;
+  }
+  .hamburger span {
+    display: block; width: 24px; height: 1.5px;
+    background: var(--cream); transition: all 0.3s;
+  }
+
+  /* ── HERO ── */
+  #hero {
+    height: 100vh; min-height: 600px;
+    display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 30% 60%, #3d1f0a 0%, #1a0d05 40%, #0d0602 100%);
+  }
+  .hero-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    animation: orbFloat 8s ease-in-out infinite;
+  }
+  .orb1 {
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(200,148,58,0.18), transparent 70%);
+    top: -100px; left: -100px;
+  }
+  .orb2 {
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(192,71,42,0.12), transparent 70%);
+    bottom: -100px; right: -50px;
+    animation-delay: -4s;
+  }
+  .orb3 {
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(122,158,126,0.08), transparent 70%);
+    top: 50%; left: 50%;
+    animation-delay: -2s;
+  }
+  @keyframes orbFloat {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(30px, -20px) scale(1.05); }
+    66% { transform: translate(-20px, 20px) scale(0.95); }
+  }
+  .hero-grid-pattern {
+    position: absolute; inset: 0; opacity: 0.04;
+    background-image: linear-gradient(var(--cream) 1px, transparent 1px),
+      linear-gradient(90deg, var(--cream) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+  .hero-content {
+    position: relative; z-index: 2;
+    text-align: center; padding: 0 1.5rem;
+    max-width: 900px;
+  }
+  .hero-tag {
+    display: inline-block;
+    font-size: 0.75rem; letter-spacing: 0.35em;
+    text-transform: uppercase; color: var(--gold);
+    border: 1px solid rgba(200,148,58,0.4);
+    padding: 0.4rem 1.2rem; border-radius: 2px;
+    margin-bottom: 2rem;
+    opacity: 0; animation: fadeSlideUp 0.8s ease 3.2s forwards;
+  }
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3rem, 9vw, 8rem);
+    color: var(--cream);
+    line-height: 0.95;
+    margin-bottom: 1.5rem;
+  }
+  .hero-title .line {
+    display: block; overflow: hidden;
+  }
+  .hero-title .line span {
+    display: block;
+    transform: translateY(110%);
+    animation: slideUp 1s cubic-bezier(.22,1,.36,1) forwards;
+  }
+  .hero-title .line:nth-child(1) span { animation-delay: 3.2s; }
+  .hero-title .line:nth-child(2) span { animation-delay: 3.4s; color: var(--gold); font-style: italic; }
+  .hero-title .line:nth-child(3) span { animation-delay: 3.6s; }
+  .hero-desc {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1rem, 2.5vw, 1.4rem);
+    color: rgba(245,237,224,0.65);
+    font-style: italic;
+    margin-bottom: 3rem;
+    opacity: 0; animation: fadeSlideUp 0.8s ease 3.8s forwards;
+  }
+  .hero-cta {
+    display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;
+    opacity: 0; animation: fadeSlideUp 0.8s ease 4s forwards;
+  }
+  .btn-primary {
+    background: var(--gold); color: var(--espresso);
+    padding: 0.9rem 2.4rem; border: none;
+    font-size: 0.82rem; letter-spacing: 0.15em;
+    text-transform: uppercase; text-decoration: none;
+    cursor: pointer; transition: all 0.3s;
+    font-family: 'DM Sans', sans-serif; font-weight: 500;
+    position: relative; overflow: hidden;
+  }
+  .btn-primary::before {
+    content: ''; position: absolute; inset: 0;
+    background: var(--gold-light);
+    transform: translateX(-100%);
+    transition: transform 0.4s cubic-bezier(.22,1,.36,1);
+  }
+  .btn-primary:hover::before { transform: translateX(0); }
+  .btn-primary span { position: relative; z-index: 1; }
+  .btn-outline {
+    border: 1px solid rgba(200,148,58,0.5);
+    color: var(--gold); padding: 0.9rem 2.4rem;
+    font-size: 0.82rem; letter-spacing: 0.15em;
+    text-transform: uppercase; text-decoration: none;
+    cursor: pointer; transition: all 0.3s;
+    background: transparent;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .btn-outline:hover { background: rgba(200,148,58,0.1); border-color: var(--gold); }
+  @keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .hero-scroll {
+    position: absolute; bottom: 2.5rem; left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+    opacity: 0; animation: fadeIn 1s ease 4.5s forwards;
+  }
+  .hero-scroll span {
+    font-size: 0.65rem; letter-spacing: 0.3em; color: var(--muted);
+    text-transform: uppercase;
+  }
+  .scroll-line {
+    width: 1px; height: 50px;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+    animation: scrollPulse 2s ease-in-out infinite;
+  }
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.3; transform: scaleY(0.8); }
+    50% { opacity: 1; transform: scaleY(1); }
+  }
+  .hero-badges {
+    position: absolute; bottom: 3rem; right: 3rem;
+    display: flex; flex-direction: column; gap: 0.8rem;
+    opacity: 0; animation: fadeIn 1s ease 4.2s forwards;
+  }
+  .badge {
+    display: flex; align-items: center; gap: 0.5rem;
+    font-size: 0.72rem; color: rgba(245,237,224,0.5);
+    letter-spacing: 0.08em;
+  }
+  .badge-dot { width: 5px; height: 5px; background: var(--gold); border-radius: 50%; }
+
+  /* ── SECTION BASE ── */
+  section { padding: 7rem 3rem; }
+  .section-label {
+    font-size: 0.7rem; letter-spacing: 0.35em;
+    text-transform: uppercase; color: var(--gold);
+    margin-bottom: 1rem;
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3.8rem);
+    color: var(--espresso);
+    line-height: 1.1;
+    margin-bottom: 1.5rem;
+  }
+  .section-title em { font-style: italic; color: var(--brown); }
+
+  /* ── ABOUT STRIP ── */
+  #about {
+    background: var(--espresso);
+    padding: 5rem 3rem;
+    overflow: hidden;
+  }
+  .about-grid {
+    max-width: 1200px; margin: 0 auto;
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 5rem; align-items: center;
+  }
+  .about-left .section-title { color: var(--cream); }
+  .about-left .section-title em { color: var(--gold); }
+  .about-text {
+    color: rgba(245,237,224,0.65);
+    font-size: 1rem; line-height: 1.8;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.15rem;
+  }
+  .about-stats {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 2rem; margin-top: 3rem;
+  }
+  .stat-item {}
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 3rem; color: var(--gold);
+    line-height: 1;
+  }
+  .stat-label {
+    font-size: 0.78rem; color: var(--muted);
+    letter-spacing: 0.1em; text-transform: uppercase;
+    margin-top: 0.3rem;
+  }
+  .about-visual {
+    position: relative;
+  }
+  .about-img-frame {
+    width: 100%; aspect-ratio: 3/4; max-height: 520px;
+    background: linear-gradient(135deg, #3d1f0a, #1a0d05);
+    border: 1px solid rgba(200,148,58,0.2);
+    position: relative; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .about-img-frame::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 50% 30%, rgba(200,148,58,0.15), transparent 60%);
+  }
+  .plate-icon {
+    font-size: 8rem; opacity: 0.3;
+    animation: float 4s ease-in-out infinite;
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0) rotate(-5deg); }
+    50% { transform: translateY(-15px) rotate(5deg); }
+  }
+  .about-tag-float {
+    position: absolute; top: -1.5rem; right: -1.5rem;
+    background: var(--gold); color: var(--espresso);
+    padding: 0.8rem 1.5rem;
+    font-size: 0.72rem; letter-spacing: 0.15em;
+    text-transform: uppercase; font-weight: 600;
+    transform: rotate(6deg);
+  }
+  .about-corner {
+    position: absolute; bottom: -1.5rem; left: -1.5rem;
+    width: 80px; height: 80px;
+    border-left: 3px solid var(--gold);
+    border-bottom: 3px solid var(--gold);
+  }
+
+  /* ── ADVANTAGES ── */
+  #advantages {
+    background: var(--cream);
+    padding: 7rem 3rem;
+  }
+  .advantages-header {
+    max-width: 1200px; margin: 0 auto 4rem;
+    display: flex; justify-content: space-between; align-items: flex-end;
+    flex-wrap: wrap; gap: 2rem;
+  }
+  .adv-grid {
+    max-width: 1200px; margin: 0 auto;
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 1.5px;
+    background: rgba(107,66,38,0.1);
+    border: 1px solid rgba(107,66,38,0.1);
+  }
+  .adv-card {
+    background: var(--cream);
+    padding: 2.5rem;
+    position: relative; overflow: hidden;
+    cursor: pointer;
+    transition: background 0.4s;
+  }
+  .adv-card::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, var(--espresso), #3d1f0a);
+    opacity: 0; transition: opacity 0.4s;
+  }
+  .adv-card:hover::before { opacity: 1; }
+  .adv-card:hover .adv-num,
+  .adv-card:hover .adv-title,
+  .adv-card:hover .adv-body { color: var(--cream); }
+  .adv-card:hover .adv-icon { color: var(--gold); }
+  .adv-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 3.5rem; color: rgba(107,66,38,0.08);
+    position: absolute; top: 1.2rem; right: 1.5rem;
+    line-height: 1; transition: color 0.4s;
+    font-weight: 900;
+  }
+  .adv-icon {
+    font-size: 2rem; margin-bottom: 1.2rem;
+    position: relative; z-index: 1;
+    transition: color 0.4s; display: block;
+    color: var(--brown);
+  }
+  .adv-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem; color: var(--espresso);
+    margin-bottom: 0.8rem;
+    position: relative; z-index: 1;
+    transition: color 0.4s;
+  }
+  .adv-body {
+    font-size: 0.88rem; color: var(--muted);
+    line-height: 1.7;
+    position: relative; z-index: 1;
+    transition: color 0.4s;
+  }
+
+  /* ── SERVICES ── */
+  #services {
+    background: var(--off-white);
+    padding: 7rem 3rem;
+  }
+  .services-wrap {
+    max-width: 1200px; margin: 0 auto;
+  }
+  .services-intro {
+    display: grid; grid-template-columns: 1fr 1.5fr;
+    gap: 5rem; align-items: start; margin-bottom: 5rem;
+  }
+  .services-list {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+  }
+  .srv-item {
+    padding: 2rem;
+    border: 1px solid rgba(107,66,38,0.12);
+    position: relative; overflow: hidden;
+    transition: border-color 0.3s, transform 0.3s;
+    background: white;
+  }
+  .srv-item::after {
+    content: '';
+    position: absolute; bottom: 0; left: 0;
+    height: 3px; width: 0;
+    background: var(--gold);
+    transition: width 0.4s cubic-bezier(.22,1,.36,1);
+  }
+  .srv-item:hover { border-color: rgba(200,148,58,0.3); transform: translateY(-4px); }
+  .srv-item:hover::after { width: 100%; }
+  .srv-emoji { font-size: 1.8rem; margin-bottom: 1rem; display: block; }
+  .srv-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem; color: var(--espresso);
+    margin-bottom: 0.5rem;
+  }
+  .srv-desc { font-size: 0.85rem; color: var(--muted); line-height: 1.6; }
+
+  /* ── MENU ── */
+  #menu {
+    background: var(--espresso);
+    padding: 7rem 3rem;
+  }
+  .menu-wrap { max-width: 1200px; margin: 0 auto; }
+  .menu-header { margin-bottom: 3rem; }
+  .menu-header .section-title { color: var(--cream); }
+  .menu-tabs {
+    display: flex; gap: 0; margin-bottom: 3rem;
+    border-bottom: 1px solid rgba(200,148,58,0.2);
+    overflow-x: auto;
+  }
+  .menu-tab {
+    padding: 0.8rem 1.8rem;
+    background: none; border: none; border-bottom: 2px solid transparent;
+    color: var(--muted); font-size: 0.8rem; letter-spacing: 0.12em;
+    text-transform: uppercase; cursor: pointer;
+    transition: all 0.25s; font-family: 'DM Sans', sans-serif;
+    white-space: nowrap; margin-bottom: -1px;
+  }
+  .menu-tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+  .menu-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1px; background: rgba(245,237,224,0.06);
+  }
+  .menu-card {
+    background: rgba(44,26,14,0.7);
+    padding: 2rem;
+    border: 1px solid rgba(200,148,58,0.07);
+    position: relative; overflow: hidden;
+    transition: background 0.3s;
+    display: none;
+  }
+  .menu-card.visible { display: block; }
+  .menu-card:hover { background: rgba(61,31,10,0.9); }
+  .menu-card-top {
+    display: flex; justify-content: space-between; align-items: start;
+    margin-bottom: 0.7rem;
+  }
+  .menu-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem; color: var(--cream);
+    flex: 1; margin-right: 1rem;
+  }
+  .menu-price {
+    font-size: 1rem; color: var(--gold);
+    font-weight: 500; white-space: nowrap;
+  }
+  .menu-desc { font-size: 0.82rem; color: rgba(245,237,224,0.45); line-height: 1.6; }
+  .menu-tag {
+    display: inline-block; margin-top: 0.8rem;
+    font-size: 0.65rem; letter-spacing: 0.15em;
+    text-transform: uppercase; padding: 0.2rem 0.6rem;
+    border: 1px solid rgba(200,148,58,0.3); color: var(--gold);
+    border-radius: 2px;
+  }
+
+  /* ── ATMOSPHERE / GALLERY STRIP ── */
+  #atmosphere {
+    padding: 5rem 0;
+    background: var(--cream);
+    overflow: hidden;
+  }
+  .atm-title-wrap { padding: 0 3rem; margin-bottom: 3rem; }
+  .photo-strip {
+    display: flex; gap: 1rem;
+    animation: stripScroll 25s linear infinite;
+    width: max-content;
+  }
+  .photo-strip:hover { animation-play-state: paused; }
+  @keyframes stripScroll {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  .photo-card {
+    width: 280px; height: 360px; flex-shrink: 0;
+    background: linear-gradient(135deg, #3d1f0a, #1a0d05);
+    border: 1px solid rgba(200,148,58,0.15);
+    position: relative; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 5rem;
+    transition: transform 0.3s;
+  }
+  .photo-card:hover { transform: scale(1.02); }
+  .photo-card .overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(44,26,14,0.8) 0%, transparent 50%);
+  }
+  .photo-card .ph-label {
+    position: absolute; bottom: 1rem; left: 1rem;
+    font-size: 0.75rem; letter-spacing: 0.12em;
+    color: var(--warm); text-transform: uppercase;
+  }
+  .photo-card.c1 { background: linear-gradient(160deg, #5c3010 0%, #1a0d05 100%); }
+  .photo-card.c2 { background: linear-gradient(160deg, #2a4a2e 0%, #0d1e0f 100%); }
+  .photo-card.c3 { background: linear-gradient(160deg, #4a2010 0%, #2c1a0e 100%); }
+  .photo-card.c4 { background: linear-gradient(160deg, #3a1a08 0%, #1a0d05 100%); }
+  .photo-card.c5 { background: linear-gradient(160deg, #6b3010 0%, #2c1a0e 100%); }
+  .photo-card.c6 { background: linear-gradient(160deg, #1a3020 0%, #0d0602 100%); }
+
+  /* ── HOURS ── */
+  #hours {
+    background: var(--off-white); padding: 6rem 3rem;
+  }
+  .hours-wrap {
+    max-width: 1200px; margin: 0 auto;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center;
+  }
+  .hours-table { border-collapse: collapse; width: 100%; }
+  .hours-table tr {
+    border-bottom: 1px solid rgba(107,66,38,0.1);
+    transition: background 0.2s;
+  }
+  .hours-table tr:hover { background: rgba(200,148,58,0.05); }
+  .hours-table td {
+    padding: 1rem 0;
+    font-size: 0.9rem;
+  }
+  .hours-table td:first-child { color: var(--muted); }
+  .hours-table td:last-child {
+    color: var(--espresso); font-weight: 500;
+    text-align: right;
+  }
+  .hours-table tr.today td { color: var(--gold); }
+  .hours-table tr.today td:first-child::before {
+    content: '▶ ';
+    font-size: 0.6rem;
+  }
+  .contact-info { display: flex; flex-direction: column; gap: 1.5rem; }
+  .contact-row {
+    display: flex; gap: 1.2rem; align-items: flex-start;
+  }
+  .contact-icon {
+    width: 42px; height: 42px; flex-shrink: 0;
+    background: var(--espresso);
+    border: 1px solid rgba(200,148,58,0.2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem;
+    transition: background 0.3s;
+  }
+  .contact-row:hover .contact-icon { background: var(--gold); }
+  .contact-label {
+    font-size: 0.72rem; letter-spacing: 0.15em;
+    color: var(--muted); text-transform: uppercase; margin-bottom: 0.25rem;
+  }
+  .contact-value {
+    font-size: 0.92rem; color: var(--espresso); font-weight: 500;
+  }
+  .contact-value a { color: var(--espresso); text-decoration: none; }
+  .contact-value a:hover { color: var(--gold); }
+
+  /* ── MAP ── */
+  #map-section {
+    padding: 0;
+    height: 480px; position: relative; overflow: hidden;
+  }
+  #map-section iframe {
+    width: 100%; height: 100%; border: none; display: block;
+    filter: grayscale(30%) sepia(10%);
+  }
+  .map-overlay {
+    position: absolute; top: 2rem; left: 3rem;
+    background: var(--espresso);
+    padding: 1.5rem 2rem;
+    border-left: 3px solid var(--gold);
+    z-index: 10;
+    max-width: 280px;
+  }
+  .map-overlay-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem; color: var(--cream); margin-bottom: 0.4rem;
+  }
+  .map-overlay-addr { font-size: 0.82rem; color: var(--muted); line-height: 1.5; }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--espresso);
+    padding: 4rem 3rem 2rem;
+    border-top: 1px solid rgba(200,148,58,0.15);
+  }
+  .footer-grid {
+    max-width: 1200px; margin: 0 auto;
+    display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr;
+    gap: 3rem; margin-bottom: 3rem;
+  }
+  .footer-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem; color: var(--cream);
+    margin-bottom: 1rem;
+  }
+  .footer-logo .dot { color: var(--gold); }
+  .footer-tagline {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1rem; font-style: italic;
+    color: var(--muted); line-height: 1.6;
+  }
+  .footer-col h4 {
+    font-size: 0.72rem; letter-spacing: 0.2em;
+    text-transform: uppercase; color: var(--gold);
+    margin-bottom: 1.2rem;
+  }
+  .footer-col ul { list-style: none; }
+  .footer-col ul li { margin-bottom: 0.7rem; }
+  .footer-col ul li a {
+    color: var(--muted); text-decoration: none;
+    font-size: 0.87rem; transition: color 0.2s;
+  }
+  .footer-col ul li a:hover { color: var(--cream); }
+  .footer-bottom {
+    max-width: 1200px; margin: 0 auto;
+    padding-top: 2rem; border-top: 1px solid rgba(245,237,224,0.07);
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 1rem;
+  }
+  .footer-bottom p { font-size: 0.78rem; color: rgba(245,237,224,0.3); }
+  .social-links { display: flex; gap: 1rem; }
+  .social-link {
+    width: 35px; height: 35px;
+    border: 1px solid rgba(200,148,58,0.25);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--muted); text-decoration: none;
+    font-size: 0.85rem; transition: all 0.25s;
+    border-radius: 50%;
+  }
+  .social-link:hover { background: var(--gold); color: var(--espresso); border-color: var(--gold); }
+
+  /* ── SCROLL REVEAL ── */
+  .reveal {
+    opacity: 0; transform: translateY(40px);
+    transition: opacity 0.7s ease, transform 0.7s cubic-bezier(.22,1,.36,1);
+  }
+  .reveal.revealed { opacity: 1; transform: none; }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+
+  /* ── MOBILE NAV ── */
+  .mobile-menu {
+    position: fixed; inset: 0;
+    background: var(--espresso);
+    z-index: 999; display: flex;
+    align-items: center; justify-content: center;
+    flex-direction: column; gap: 2rem;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.3s;
+  }
+  .mobile-menu.open { opacity: 1; pointer-events: all; }
+  .mobile-menu a {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.5rem; color: var(--cream);
+    text-decoration: none; transition: color 0.2s;
+  }
+  .mobile-menu a:hover { color: var(--gold); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 1024px) {
+    .footer-grid { grid-template-columns: 1fr 1fr; }
+    .adv-grid { grid-template-columns: repeat(2, 1fr); }
+    .services-intro { grid-template-columns: 1fr; gap: 2rem; }
+  }
+  @media (max-width: 768px) {
+    section { padding: 5rem 1.5rem; }
+    nav { padding: 1rem 1.5rem; }
+    nav.scrolled { padding: 0.7rem 1.5rem; }
+    .nav-links { display: none; }
+    .hamburger { display: flex; }
+    .about-grid { grid-template-columns: 1fr; gap: 3rem; }
+    .adv-grid { grid-template-columns: 1fr; }
+    .services-list { grid-template-columns: 1fr; }
+    .hours-wrap { grid-template-columns: 1fr; gap: 3rem; }
+    .footer-grid { grid-template-columns: 1fr 1fr; gap: 2rem; }
+    .hero-badges { display: none; }
+    .map-overlay { left: 1rem; top: 1rem; }
+    body { cursor: auto; }
+    .cursor, .cursor-ring { display: none; }
+    #about { padding: 4rem 1.5rem; }
+  }
+  @media (max-width: 480px) {
+    .footer-grid { grid-template-columns: 1fr; }
+    .hero-cta { flex-direction: column; align-items: center; }
+    .menu-tabs { gap: 0; }
+    .menu-tab { padding: 0.6rem 1rem; font-size: 0.72rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-text">
+    <span>H</span><span>O</span><span>M</span><span>E</span><span style="color:var(--gold);margin:0 0.3em">✦</span>
+  </div>
+  <div class="loader-text" style="font-size:clamp(1rem,3vw,2rem);margin-top:0.3rem">
+    <span style="animation-delay:0.6s">K</span><span style="animation-delay:0.65s">I</span><span style="animation-delay:0.7s">T</span><span style="animation-delay:0.75s">C</span><span style="animation-delay:0.8s">H</span><span style="animation-delay:0.85s">E</span><span style="animation-delay:0.9s">N</span>
+  </div>
+  <div class="loader-subtitle">Vinohrady · Praha</div>
+  <div class="loader-line"></div>
+</div>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#hero" onclick="closeMobile()" data-i18n="nav_home">Domů</a>
+  <a href="#about" onclick="closeMobile()" data-i18n="nav_about">O nás</a>
+  <a href="#advantages" onclick="closeMobile()" data-i18n="nav_adv">Výhody</a>
+  <a href="#services" onclick="closeMobile()" data-i18n="nav_srv">Služby</a>
+  <a href="#menu" onclick="closeMobile()" data-i18n="nav_menu">Menu</a>
+  <a href="#hours" onclick="closeMobile()" data-i18n="nav_contact">Kontakt</a>
+</div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#hero" class="nav-logo">Home<span class="dot">.</span>Kitchen</a>
+  <div class="nav-links">
+    <a href="#about" data-i18n="nav_about">O nás</a>
+    <a href="#advantages" data-i18n="nav_adv">Výhody</a>
+    <a href="#services" data-i18n="nav_srv">Služby</a>
+    <a href="#menu" data-i18n="nav_menu">Menu</a>
+    <a href="#hours" data-i18n="nav_contact">Kontakt</a>
+    <div class="lang-select">
+      <button class="lang-btn active" onclick="setLang('cs')">CS</button>
+      <button class="lang-btn" onclick="setLang('en')">EN</button>
+      <button class="lang-btn" onclick="setLang('de')">DE</button>
+      <button class="lang-btn" onclick="setLang('ru')">RU</button>
+    </div>
+  </div>
+  <div class="hamburger" id="hamburger" onclick="toggleMobile()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="orb hero-orb orb1"></div>
+  <div class="orb hero-orb orb2"></div>
+  <div class="orb hero-orb orb3"></div>
+  <div class="hero-grid-pattern"></div>
+  <div class="hero-content">
+    <div class="hero-tag" data-i18n="hero_tag">✦ Vinohrady · Praha · Od 2014</div>
+    <h1 class="hero-title">
+      <span class="line"><span data-i18n="hero_t1">Domácí</span></span>
+      <span class="line"><span data-i18n="hero_t2">kuchyně</span></span>
+      <span class="line"><span data-i18n="hero_t3">Vinohrady</span></span>
+    </h1>
+    <p class="hero-desc" data-i18n="hero_desc">Čerstvé suroviny, poctivá příprava, útulná atmosféra</p>
+    <div class="hero-cta">
+      <a href="#menu" class="btn-primary"><span data-i18n="hero_cta1">Zobrazit menu</span></a>
+      <a href="#hours" class="btn-outline" data-i18n="hero_cta2">Rezervace</a>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <span data-i18n="hero_scroll">Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+  <div class="hero-badges">
+    <div class="badge"><div class="badge-dot"></div><span data-i18n="badge1">Po–Pá 7:30–22:00</span></div>
+    <div class="badge"><div class="badge-dot"></div><span data-i18n="badge2">So–Ne 8:00–22:00</span></div>
+    <div class="badge"><div class="badge-dot"></div><span>+420 605 263 812</span></div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-grid">
+    <div class="about-left reveal">
+      <div class="section-label" data-i18n="about_label">O restauraci</div>
+      <h2 class="section-title" data-i18n="about_title">Kouzlo <em>domácí</em> kuchyně</h2>
+      <p class="about-text" data-i18n="about_text">
+        Home Kitchen je útulná restaurace ve srdci Vinohrad, kde každý den připravujeme čerstvá jídla ze sezónních surovin od místních farmářů. Průmyslový interiér, přátelský personál a neustále se měnící menu — to je náš recept na spokojeného hosta.
+      </p>
+      <div class="about-stats">
+        <div class="stat-item">
+          <div class="stat-num">10+</div>
+          <div class="stat-label" data-i18n="stat1">let zkušeností</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">3</div>
+          <div class="stat-label" data-i18n="stat2">druhy polévek denně</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">100%</div>
+          <div class="stat-label" data-i18n="stat3">čerstvé suroviny</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">★4.8</div>
+          <div class="stat-label" data-i18n="stat4">hodnocení hostů</div>
+        </div>
+      </div>
+    </div>
+    <div class="about-visual reveal reveal-delay-2">
+      <div class="about-img-frame">
+        <span class="plate-icon">🍳</span>
+        <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,rgba(200,148,58,0.15),transparent 60%);"></div>
+      </div>
+      <div class="about-tag-float" data-i18n="about_tag">Čerstvé každý den</div>
+      <div class="about-corner"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ADVANTAGES -->
+<section id="advantages">
+  <div class="advantages-header reveal">
+    <div>
+      <div class="section-label" data-i18n="adv_label">Proč my</div>
+      <h2 class="section-title" data-i18n="adv_title">Naše <em>výhody</em></h2>
+    </div>
+    <p style="max-width:350px;color:var(--muted);font-size:0.9rem;line-height:1.7;" data-i18n="adv_subtitle">
+      Jsme víc než restaurace — jsme váš každodenní útočiště v rušném Praze.
+    </p>
+  </div>
+  <div class="adv-grid reveal">
+    <div class="adv-card">
+      <span class="adv-num">01</span>
+      <span class="adv-icon">🌿</span>
+      <h3 class="adv-title" data-i18n="adv1_title">Lokální suroviny</h3>
+      <p class="adv-body" data-i18n="adv1_body">Spolupracujeme s místními farmáři a dodavateli, aby každé jídlo bylo čerstvé a chutné.</p>
+    </div>
+    <div class="adv-card">
+      <span class="adv-num">02</span>
+      <span class="adv-icon">🍜</span>
+      <h3 class="adv-title" data-i18n="adv2_title">Měnící se menu</h3>
+      <p class="adv-body" data-i18n="adv2_body">Každý den připravujeme nové polévky, teplá jídla a saláty — nikdy se nenudíte.</p>
+    </div>
+    <div class="adv-card">
+      <span class="adv-num">03</span>
+      <span class="adv-icon">☕</span>
+      <h3 class="adv-title" data-i18n="adv3_title">Skvělá káva</h3>
+      <p class="adv-body" data-i18n="adv3_body">Kvalitní espresso, lattes a kávové nápoje od zkušených baristů.</p>
+    </div>
+    <div class="adv-card">
+      <span class="adv-num">04</span>
+      <span class="adv-icon">🏠</span>
+      <h3 class="adv-title" data-i18n="adv4_title">Útulná atmosféra</h3>
+      <p class="adv-body" data-i18n="adv4_body">Průmyslový interiér s domácím teplem — ideální na snídani, oběd i večer s přáteli.</p>
+    </div>
+    <div class="adv-card">
+      <span class="adv-num">05</span>
+      <span class="adv-icon">🚀</span>
+      <h3 class="adv-title" data-i18n="adv5_title">Rozvoz jídla</h3>
+      <p class="adv-body" data-i18n="adv5_body">Objednejte si přes Wolt nebo telefonicky — doručíme vaše oblíbené jídlo až domů.</p>
+    </div>
+    <div class="adv-card">
+      <span class="adv-num">06</span>
+      <span class="adv-icon">🥗</span>
+      <h3 class="adv-title" data-i18n="adv6_title">Zdravé volby</h3>
+      <p class="adv-body" data-i18n="adv6_body">Saláty, fit jídla a vegetariánské varianty — jídlo, které vám dá energii na celý den.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="services-wrap">
+    <div class="services-intro">
+      <div class="reveal">
+        <div class="section-label" data-i18n="srv_label">Naše služby</div>
+        <h2 class="section-title" data-i18n="srv_title">Co <em>nabízíme</em></h2>
+      </div>
+      <p class="reveal reveal-delay-1" style="color:var(--muted);font-size:1rem;line-height:1.8;font-family:'Cormorant Garamond',serif;font-size:1.15rem;" data-i18n="srv_desc">
+        Od ranní kávy s croissantem přes výživný oběd až po večerní posezení — Home Kitchen je tu pro vás každý den od rána do večera.
+      </p>
+    </div>
+    <div class="services-list">
+      <div class="srv-item reveal">
+        <span class="srv-emoji">🌅</span>
+        <div class="srv-name" data-i18n="srv1_name">Snídaně & Brunch</div>
+        <div class="srv-desc" data-i18n="srv1_desc">Domácí pečivo, vejce, smoothie, čerstvé džusy. Ideální start dne v příjemné atmosféře.</div>
+      </div>
+      <div class="srv-item reveal reveal-delay-1">
+        <span class="srv-emoji">🍲</span>
+        <div class="srv-name" data-i18n="srv2_name">Denní menu</div>
+        <div class="srv-desc" data-i18n="srv2_desc">Tři druhy polévky, teplá hlavní jídla, čerstvý salát — každý den jiné, vždy chutné.</div>
+      </div>
+      <div class="srv-item reveal reveal-delay-2">
+        <span class="srv-emoji">📦</span>
+        <div class="srv-name" data-i18n="srv3_name">Take Away & Rozvoz</div>
+        <div class="srv-desc" data-i18n="srv3_desc">Objednávky přes Wolt nebo telefonicky. Zabalíme vaše oblíbené jídlo s péčí.</div>
+      </div>
+      <div class="srv-item reveal reveal-delay-3">
+        <span class="srv-emoji">🎉</span>
+        <div class="srv-name" data-i18n="srv4_name">Soukromé akce</div>
+        <div class="srv-desc" data-i18n="srv4_desc">Firemní snídaně, narozeninové brunchí, neformální setkání — domluvíme se na míru.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MENU -->
+<section id="menu">
+  <div class="menu-wrap">
+    <div class="menu-header reveal">
+      <div class="section-label" data-i18n="menu_label">Jídelní lístek</div>
+      <h2 class="section-title" data-i18n="menu_title">Náš <em>sortiment</em></h2>
+    </div>
+    <div class="menu-tabs reveal">
+      <button class="menu-tab active" onclick="filterMenu('all')" data-i18n="tab_all">Vše</button>
+      <button class="menu-tab" onclick="filterMenu('soup')" data-i18n="tab_soup">Polévky</button>
+      <button class="menu-tab" onclick="filterMenu('main')" data-i18n="tab_main">Hlavní jídla</button>
+      <button class="menu-tab" onclick="filterMenu('salad')" data-i18n="tab_salad">Saláty</button>
+      <button class="menu-tab" onclick="filterMenu('bread')" data-i18n="tab_bread">Pečivo & Snídaně</button>
+      <button class="menu-tab" onclick="filterMenu('drink')" data-i18n="tab_drink">Nápoje</button>
+    </div>
+    <div class="menu-grid reveal" id="menuGrid">
+      <!-- Soups -->
+      <div class="menu-card visible" data-cat="soup">
+        <div class="menu-card-top"><div class="menu-name" data-i18n="m1_n">Česnečka</div><div class="menu-price">59 Kč</div></div>
+        <div class="menu-desc" data-i18n="m1_d">Poctivá česneková polévka s krutony a sýrem, vařená dle tradiční receptury.</div>
+        <span class="menu-tag" data-i18n="tag_daily">Denní</span>
+      </div>
+      <div class="menu-card visible" data-cat="soup">
+        <div class="menu-card-top"><div class="menu-name" data-i18n="m2_n">Hovězí vývar</div><div class="menu-price">69 Kč</div></div>
+        <div class="menu-desc" data-i18n="m2_d">Silný hovězí vývar s nudlemi a zeleninou, vařený přes noc.</div>
+        <span class="menu-tag" data-i18n="tag_daily">Denní</span>
+      </div>
+      <!-- Mains -->
+      <div class="menu-card visible" data-cat="main">
+        <div class="menu-card-top"><div class="menu-name" data-i18n="m3_n">Svíčková na smetaně</div><div class="menu-price">189 Kč</div></div>
+        <div class="menu-desc" data-i18n="m3_d">Klasická česká svíčková s houskovým knedlíkem, brusinkami a šlehačkou.</div>
+        <span class="menu-tag" data-i18n="tag_czech">Česká kuchyně</span>
+      </div>
+      <div class="menu-card visible" data-cat="main">
+        <div class="menu-card-top"><div class="menu-name" data-i18n="m4_n">Kuřecí steak</div><div class="menu-price">169 Kč</div></div>
+        <div class="menu-desc" data-i18n="m4_d">Grilovaný kuřecí steak s bramborovým pyré a sezonní zeleninou.</div>
+        <span class="menu-tag" data-i18n="tag_fit">Fit</span>
+      </div>
+      <div class="menu-card visible" data-cat="main">
+        <div class="menu-card-top"><div class="menu-name" data-i18n="m5_n">Pasta al pomodoro</div><div class="menu-price">149 Kč</div></div>
+        <div class="menu-desc" data-i18n="m5_d">Domácí těstoviny s rajčatovou omáčkou, bazalkou a parmazánem.</div>
+        <span class="menu-tag" data-i18n="tag_veg">Vegetariánské</span>
+      </div>
+      <!-- Salads -->
+      <div class="menu-card visible" data-cat="salad">
+        <div class="menu-card-top"><div class="menu-name" data-i18n="m6_n">Caesar salát</div><div class="menu-price">159 Kč</div></div>
+        <div class="menu-desc" data-i18n="m6_d">Řimský salát, krutony, parmazán, domácí Caesar dresink a grilované kuře.</div>
+        <span class="menu-tag" data-i18n="tag_classic">Klasika</span>
+      </div>
+      <div class="menu-card visible" data-cat="salad">
+        <div class="menu-card-top"><div class="menu-name" data-i18n="m7_n">Sezonní salát</div><div class="menu-price">129 Kč</div></div>
+        <div class="menu-desc" data-i18n="m7_d">Čerstvá zelenina od místních farmářů s olivovým olejem a bylinkami.</div>
+        <span class="menu-tag" data-i18n="tag_fresh">Čerstvé</span>
+      </div>
+      <!-- Bread -->
+      <div class="menu-card visible" data-cat="bread">
+        <div class="menu-card-top"><div class="menu-name" data-i18n="m8_n">Domácí chléb</div><div class="menu-price">45 Kč</div></div>
+        <div class="menu-desc" data-i18n="m8_d">Čerstvě pečený kváskový chléb s máslem a domácí pomazánkou.</div>
+        <span class="menu-tag" data-i18n="tag_baked">Pečené</span>
+      </div>
+      <div class="menu-card visible" data-cat="bread">
+        <div class="menu-card-top"><div class="menu-name" data-i18n="m9_n">Vejce Benedikt</div><div class="menu-price">135 Kč</div></div>
+        <div class="menu-desc" data-i18n="m9_d">Vajíčka na toast s holandskou omáčkou, šunkou a čerstvým špenátem.</div>
+        <span class="menu-tag" data-i18n="tag_breakfast">Snídaně</span>
+      </div>
+      <!-- Drinks -->
+      <div class="menu-card visible" data-cat="drink">
+        <div class="menu-card-top"><div class="menu-name" data-i18n="m10_n">Flat White</div><div class="menu-price">89 Kč</div></div>
+        <div class="menu-desc" data-i18n="m10_d">Dokonale vyvážené espresso s hedvábným mlékem od místního pražiče.</div>
+        <span class="menu-tag" data-i18n="tag_coffee">Káva</span>
+      </div>
+      <div class="menu-card visible" data-cat="drink">
+        <div class="menu-card-top"><div class="menu-name" data-i18n="m11_n">Domácí limonáda</div><div class="menu-price">79 Kč</div></div>
+        <div class="menu-desc" data-i18n="m11_d">Čerstvě lisovaná citronáda s mátou, zázvorem nebo bezinkou.</div>
+        <span class="menu-tag" data-i18n="tag_fresh">Čerstvé</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ATMOSPHERE -->
+<section id="atmosphere">
+  <div class="atm-title-wrap reveal">
+    <div class="section-label" data-i18n="atm_label">Atmosféra</div>
+    <h2 class="section-title" data-i18n="atm_title">Náš <em>svět</em></h2>
+  </div>
+  <div class="photo-strip" id="photoStrip">
+    <div class="photo-card c1"><span>🍳</span><div class="overlay"></div><div class="ph-label" data-i18n="ph1">Otevřená kuchyně</div></div>
+    <div class="photo-card c2"><span>🥗</span><div class="overlay"></div><div class="ph-label" data-i18n="ph2">Čerstvé saláty</div></div>
+    <div class="photo-card c3"><span>☕</span><div class="overlay"></div><div class="ph-label" data-i18n="ph3">Ranní káva</div></div>
+    <div class="photo-card c4"><span>🍞</span><div class="overlay"></div><div class="ph-label" data-i18n="ph4">Domácí pečivo</div></div>
+    <div class="photo-card c5"><span>🍜</span><div class="overlay"></div><div class="ph-label" data-i18n="ph5">Denní polévky</div></div>
+    <div class="photo-card c6"><span>🌿</span><div class="overlay"></div><div class="ph-label" data-i18n="ph6">Lokální farmáři</div></div>
+    <!-- duplicate for infinite scroll -->
+    <div class="photo-card c1"><span>🍳</span><div class="overlay"></div><div class="ph-label" data-i18n="ph1">Otevřená kuchyně</div></div>
+    <div class="photo-card c2"><span>🥗</span><div class="overlay"></div><div class="ph-label" data-i18n="ph2">Čerstvé saláty</div></div>
+    <div class="photo-card c3"><span>☕</span><div class="overlay"></div><div class="ph-label" data-i18n="ph3">Ranní káva</div></div>
+    <div class="photo-card c4"><span>🍞</span><div class="overlay"></div><div class="ph-label" data-i18n="ph4">Domácí pečivo</div></div>
+    <div class="photo-card c5"><span>🍜</span><div class="overlay"></div><div class="ph-label" data-i18n="ph5">Denní polévky</div></div>
+    <div class="photo-card c6"><span>🌿</span><div class="overlay"></div><div class="ph-label" data-i18n="ph6">Lokální farmáři</div></div>
+  </div>
+</section>
+
+<!-- HOURS & CONTACT -->
+<section id="hours">
+  <div class="hours-wrap">
+    <div class="reveal">
+      <div class="section-label" data-i18n="hours_label">Otevírací doba</div>
+      <h2 class="section-title" style="margin-bottom:2rem;" data-i18n="hours_title">Kdy nás <em>najdete</em></h2>
+      <table class="hours-table">
+        <tr class="today" id="monday"><td data-i18n="day_mon">Pondělí</td><td>7:30 – 22:00</td></tr>
+        <tr id="tuesday"><td data-i18n="day_tue">Úterý</td><td>7:30 – 22:00</td></tr>
+        <tr id="wednesday"><td data-i18n="day_wed">Středa</td><td>7:30 – 22:00</td></tr>
+        <tr id="thursday"><td data-i18n="day_thu">Čtvrtek</td><td>7:30 – 22:00</td></tr>
+        <tr id="friday"><td data-i18n="day_fri">Pátek</td><td>7:30 – 22:00</td></tr>
+        <tr id="saturday"><td data-i18n="day_sat">Sobota</td><td>8:00 – 22:00</td></tr>
+        <tr id="sunday"><td data-i18n="day_sun">Neděle</td><td>8:00 – 22:00</td></tr>
+      </table>
+    </div>
+    <div class="contact-info reveal reveal-delay-2">
+      <div class="section-label" data-i18n="contact_label">Kontakt</div>
+      <div class="contact-row">
+        <div class="contact-icon">📍</div>
+        <div>
+          <div class="contact-label" data-i18n="c_addr">Adresa</div>
+          <div class="contact-value">Mánesova 1407/89, Praha 2, Vinohrady</div>
+        </div>
+      </div>
+      <div class="contact-row">
+        <div class="contact-icon">📞</div>
+        <div>
+          <div class="contact-label" data-i18n="c_phone">Telefon</div>
+          <div class="contact-value"><a href="tel:+420605263812">+420 605 263 812</a></div>
+        </div>
+      </div>
+      <div class="contact-row">
+        <div class="contact-icon">🌐</div>
+        <div>
+          <div class="contact-label" data-i18n="c_web">Web</div>
+          <div class="contact-value"><a href="https://home-kitchen.cz" target="_blank">home-kitchen.cz</a></div>
+        </div>
+      </div>
+      <div class="contact-row">
+        <div class="contact-icon">📦</div>
+        <div>
+          <div class="contact-label" data-i18n="c_order">Rozvoz</div>
+          <div class="contact-value" data-i18n="c_order_val">Wolt · Telefonická objednávka</div>
+        </div>
+      </div>
+      <a href="tel:+420605263812" class="btn-primary" style="display:inline-block;margin-top:1rem;">
+        <span data-i18n="c_cta">Rezervovat stůl</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- GOOGLE MAP -->
+<div id="map-section">
+  <div class="map-overlay">
+    <div class="map-overlay-name">Home Kitchen Vinohrady</div>
+    <div class="map-overlay-addr">Mánesova 1407/89<br>Praha 2, 120 00<br>Czech Republic</div>
+  </div>
+  <iframe
+    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2560.3!2d14.4351429!3d50.0788138!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x470b95434ee7aff1%3A0x3f074bd68af885c0!2sHome%20Kitchen%20Vinohrady!5e0!3m2!1scs!2scz!4v1"
+    allowfullscreen="" loading="lazy"
+    referrerpolicy="no-referrer-when-downgrade">
+  </iframe>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div>
+      <div class="footer-logo">Home<span class="dot">.</span>Kitchen</div>
+      <p class="footer-tagline" data-i18n="footer_tag">Kouzlo domácí kuchyně uprostřed Prahy — každý den čerstvé, každý den jiné.</p>
+    </div>
+    <div class="footer-col">
+      <h4 data-i18n="footer_nav">Navigace</h4>
+      <ul>
+        <li><a href="#about" data-i18n="nav_about">O nás</a></li>
+        <li><a href="#advantages" data-i18n="nav_adv">Výhody</a></li>
+        <li><a href="#services" data-i18n="nav_srv">Služby</a></li>
+        <li><a href="#menu" data-i18n="nav_menu">Menu</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4 data-i18n="footer_info">Informace</h4>
+      <ul>
+        <li><a href="#hours" data-i18n="footer_hours">Otevírací doba</a></li>
+        <li><a href="#hours" data-i18n="footer_contact">Kontakt</a></li>
+        <li><a href="#map-section" data-i18n="footer_map">Jak se dostat</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4 data-i18n="footer_order">Objednávky</h4>
+      <ul>
+        <li><a href="tel:+420605263812">+420 605 263 812</a></li>
+        <li><a href="#" data-i18n="footer_wolt">Wolt Delivery</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2025 Home Kitchen Vinohrady. All rights reserved.</p>
+    <div class="social-links">
+      <a href="https://www.instagram.com/homekitchenbistro/" class="social-link" target="_blank" aria-label="Instagram">📸</a>
+      <a href="https://www.facebook.com/homekitchen.cz/" class="social-link" target="_blank" aria-label="Facebook">📘</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ── CURSOR ──
+const cursor = document.getElementById('cursor');
+const cursorRing = document.getElementById('cursorRing');
+let mx = 0, my = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; cursor.style.transform = `translate(${mx}px, ${my}px) translate(-50%,-50%)`; });
+(function animRing() {
+  rx += (mx - rx) * 0.12; ry += (my - ry) * 0.12;
+  cursorRing.style.transform = `translate(${rx}px, ${ry}px) translate(-50%,-50%)`;
+  requestAnimationFrame(animRing);
+})();
+
+// ── NAV SCROLL ──
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 60);
+});
+
+// ── MOBILE MENU ──
+function toggleMobile() {
+  document.getElementById('mobileMenu').classList.toggle('open');
+}
+function closeMobile() {
+  document.getElementById('mobileMenu').classList.remove('open');
+}
+
+// ── TODAY HIGHLIGHT ──
+const days = ['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];
+const today = days[new Date().getDay()];
+document.querySelectorAll('.hours-table tr').forEach(r => r.classList.remove('today'));
+const todayRow = document.getElementById(today);
+if (todayRow) todayRow.classList.add('today');
+
+// ── SCROLL REVEAL ──
+const obs = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('revealed'); });
+}, { threshold: 0.12 });
+document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+// ── MENU FILTER ──
+function filterMenu(cat) {
+  document.querySelectorAll('.menu-tab').forEach(t => t.classList.remove('active'));
+  event.target.classList.add('active');
+  document.querySelectorAll('.menu-card').forEach(card => {
+    card.classList.toggle('visible', cat === 'all' || card.dataset.cat === cat);
+  });
+}
+
+// ── I18N ──
+const t = {
+  cs: {
+    nav_home:'Domů', nav_about:'O nás', nav_adv:'Výhody', nav_srv:'Služby', nav_menu:'Menu', nav_contact:'Kontakt',
+    hero_tag:'✦ Vinohrady · Praha · Od 2014', hero_t1:'Domácí', hero_t2:'kuchyně', hero_t3:'Vinohrady',
+    hero_desc:'Čerstvé suroviny, poctivá příprava, útulná atmosféra',
+    hero_cta1:'Zobrazit menu', hero_cta2:'Rezervace',
+    hero_scroll:'Scroll',
+    badge1:'Po–Pá 7:30–22:00', badge2:'So–Ne 8:00–22:00',
+    about_label:'O restauraci', about_title:'Kouzlo domácí kuchyně', about_text:'Home Kitchen je útulná restaurace ve srdci Vinohrad, kde každý den připravujeme čerstvá jídla ze sezónních surovin od místních farmářů. Průmyslový interiér, přátelský personál a neustále se měnící menu — to je náš recept na spokojeného hosta.',
+    stat1:'let zkušeností', stat2:'druhy polévek denně', stat3:'čerstvé suroviny', stat4:'hodnocení hostů',
+    about_tag:'Čerstvé každý den',
+    adv_label:'Proč my', adv_title:'Naše výhody', adv_subtitle:'Jsme víc než restaurace — jsme váš každodenní útočiště v rušném Praze.',
+    adv1_title:'Lokální suroviny', adv1_body:'Spolupracujeme s místními farmáři a dodavateli, aby každé jídlo bylo čerstvé a chutné.',
+    adv2_title:'Měnící se menu', adv2_body:'Každý den připravujeme nové polévky, teplá jídla a saláty — nikdy se nenudíte.',
+    adv3_title:'Skvělá káva', adv3_body:'Kvalitní espresso, lattes a kávové nápoje od zkušených baristů.',
+    adv4_title:'Útulná atmosféra', adv4_body:'Průmyslový interiér s domácím teplem — ideální na snídani, oběd i večer s přáteli.',
+    adv5_title:'Rozvoz jídla', adv5_body:'Objednejte si přes Wolt nebo telefonicky — doručíme vaše oblíbené jídlo až domů.',
+    adv6_title:'Zdravé volby', adv6_body:'Saláty, fit jídla a vegetariánské varianty — jídlo, které vám dá energii na celý den.',
+    srv_label:'Naše služby', srv_title:'Co nabízíme', srv_desc:'Od ranní kávy s croissantem přes výživný oběd až po večerní posezení — Home Kitchen je tu pro vás každý den od rána do večera.',
+    srv1_name:'Snídaně & Brunch', srv1_desc:'Domácí pečivo, vejce, smoothie, čerstvé džusy. Ideální start dne v příjemné atmosféře.',
+    srv2_name:'Denní menu', srv2_desc:'Tři druhy polévky, teplá hlavní jídla, čerstvý salát — každý den jiné, vždy chutné.',
+    srv3_name:'Take Away & Rozvoz', srv3_desc:'Objednávky přes Wolt nebo telefonicky. Zabalíme vaše oblíbené jídlo s péčí.',
+    srv4_name:'Soukromé akce', srv4_desc:'Firemní snídaně, narozeninové brunchí, neformální setkání — domluvíme se na míru.',
+    menu_label:'Jídelní lístek', menu_title:'Náš sortiment',
+    tab_all:'Vše', tab_soup:'Polévky', tab_main:'Hlavní jídla', tab_salad:'Saláty', tab_bread:'Pečivo & Snídaně', tab_drink:'Nápoje',
+    m1_n:'Česnečka', m1_d:'Poctivá česneková polévka s krutony a sýrem.',
+    m2_n:'Hovězí vývar', m2_d:'Silný hovězí vývar s nudlemi a zeleninou.',
+    m3_n:'Svíčková na smetaně', m3_d:'Klasická česká svíčková s houskovým knedlíkem, brusinkami a šlehačkou.',
+    m4_n:'Kuřecí steak', m4_d:'Grilovaný kuřecí steak s bramborovým pyré a sezonní zeleninou.',
+    m5_n:'Pasta al pomodoro', m5_d:'Domácí těstoviny s rajčatovou omáčkou, bazalkou a parmazánem.',
+    m6_n:'Caesar salát', m6_d:'Řimský salát, krutony, parmazán, domácí Caesar dresink a grilované kuře.',
+    m7_n:'Sezonní salát', m7_d:'Čerstvá zelenina od místních farmářů s olivovým olejem a bylinkami.',
+    m8_n:'Domácí chléb', m8_d:'Čerstvě pečený kváskový chléb s máslem a domácí pomazánkou.',
+    m9_n:'Vejce Benedikt', m9_d:'Vajíčka na toast s holandskou omáčkou, šunkou a čerstvým špenátem.',
+    m10_n:'Flat White', m10_d:'Dokonale vyvážené espresso s hedvábným mlékem od místního pražiče.',
+    m11_n:'Domácí limonáda', m11_d:'Čerstvě lisovaná citronáda s mátou, zázvorem nebo bezinkou.',
+    tag_daily:'Denní', tag_czech:'Česká kuchyně', tag_fit:'Fit', tag_veg:'Vegetariánské', tag_classic:'Klasika', tag_fresh:'Čerstvé', tag_baked:'Pečené', tag_breakfast:'Snídaně', tag_coffee:'Káva',
+    atm_label:'Atmosféra', atm_title:'Náš svět',
+    ph1:'Otevřená kuchyně', ph2:'Čerstvé saláty', ph3:'Ranní káva', ph4:'Domácí pečivo', ph5:'Denní polévky', ph6:'Lokální farmáři',
+    hours_label:'Otevírací doba', hours_title:'Kdy nás najdete',
+    day_mon:'Pondělí', day_tue:'Úterý', day_wed:'Středa', day_thu:'Čtvrtek', day_fri:'Pátek', day_sat:'Sobota', day_sun:'Neděle',
+    contact_label:'Kontakt', c_addr:'Adresa', c_phone:'Telefon', c_web:'Web', c_order:'Rozvoz', c_order_val:'Wolt · Telefonická objednávka', c_cta:'Rezervovat stůl',
+    footer_tag:'Kouzlo domácí kuchyně uprostřed Prahy — každý den čerstvé, každý den jiné.',
+    footer_nav:'Navigace', footer_info:'Informace', footer_order:'Objednávky',
+    footer_hours:'Otevírací doba', footer_contact:'Kontakt', footer_map:'Jak se dostat', footer_wolt:'Wolt Delivery',
+  },
+  en: {
+    nav_home:'Home', nav_about:'About', nav_adv:'Why Us', nav_srv:'Services', nav_menu:'Menu', nav_contact:'Contact',
+    hero_tag:'✦ Vinohrady · Prague · Since 2014', hero_t1:'Home', hero_t2:'Kitchen', hero_t3:'Vinohrady',
+    hero_desc:'Fresh ingredients, honest cooking, cozy atmosphere',
+    hero_cta1:'View Menu', hero_cta2:'Reservation',
+    hero_scroll:'Scroll',
+    badge1:'Mon–Fri 7:30–22:00', badge2:'Sat–Sun 8:00–22:00',
+    about_label:'About Us', about_title:'The magic of home cooking', about_text:'Home Kitchen is a cozy restaurant in the heart of Vinohrady, where we prepare fresh meals every day from seasonal ingredients sourced from local farmers. Industrial interior, friendly staff and an ever-changing menu — that\'s our recipe for a happy guest.',
+    stat1:'years of experience', stat2:'soups daily', stat3:'fresh ingredients', stat4:'guest rating',
+    about_tag:'Fresh every day',
+    adv_label:'Why Us', adv_title:'Our advantages', adv_subtitle:'We are more than a restaurant — we are your daily retreat in busy Prague.',
+    adv1_title:'Local Ingredients', adv1_body:'We work with local farmers and suppliers to ensure every dish is fresh and delicious.',
+    adv2_title:'Changing Menu', adv2_body:'Every day we prepare new soups, warm dishes and salads — you\'ll never get bored.',
+    adv3_title:'Great Coffee', adv3_body:'Quality espresso, lattes and coffee drinks from experienced baristas.',
+    adv4_title:'Cozy Atmosphere', adv4_body:'Industrial interior with homey warmth — perfect for breakfast, lunch or evening with friends.',
+    adv5_title:'Food Delivery', adv5_body:'Order via Wolt or by phone — we\'ll deliver your favorite meal to your door.',
+    adv6_title:'Healthy Choices', adv6_body:'Salads, fit meals and vegetarian options — food that gives you energy for the whole day.',
+    srv_label:'Our Services', srv_title:'What we offer', srv_desc:'From morning coffee with a croissant through a nutritious lunch to an evening gathering — Home Kitchen is here for you every day from morning to night.',
+    srv1_name:'Breakfast & Brunch', srv1_desc:'Homemade pastries, eggs, smoothies, fresh juices. The ideal start to the day.',
+    srv2_name:'Daily Menu', srv2_desc:'Three types of soup, warm main courses, fresh salad — different every day, always delicious.',
+    srv3_name:'Take Away & Delivery', srv3_desc:'Orders via Wolt or by phone. We\'ll pack your favorite food with care.',
+    srv4_name:'Private Events', srv4_desc:'Corporate breakfasts, birthday brunches, informal meetings — we\'ll arrange it your way.',
+    menu_label:'Menu', menu_title:'Our selection',
+    tab_all:'All', tab_soup:'Soups', tab_main:'Main Courses', tab_salad:'Salads', tab_bread:'Bread & Breakfast', tab_drink:'Drinks',
+    m1_n:'Garlic Soup', m1_d:'Traditional garlic soup with croutons and cheese.',
+    m2_n:'Beef Broth', m2_d:'Rich beef broth with noodles and vegetables.',
+    m3_n:'Svíčková (Beef Sirloin)', m3_d:'Classic Czech sirloin with bread dumplings, cranberries and whipped cream.',
+    m4_n:'Chicken Steak', m4_d:'Grilled chicken steak with mashed potatoes and seasonal vegetables.',
+    m5_n:'Pasta al Pomodoro', m5_d:'Homemade pasta with tomato sauce, basil and parmesan.',
+    m6_n:'Caesar Salad', m6_d:'Romaine lettuce, croutons, parmesan, homemade Caesar dressing and grilled chicken.',
+    m7_n:'Seasonal Salad', m7_d:'Fresh vegetables from local farmers with olive oil and herbs.',
+    m8_n:'Homemade Bread', m8_d:'Freshly baked sourdough bread with butter and homemade spread.',
+    m9_n:'Eggs Benedict', m9_d:'Eggs on toast with hollandaise, ham and fresh spinach.',
+    m10_n:'Flat White', m10_d:'Perfectly balanced espresso with silky milk from a local roaster.',
+    m11_n:'Homemade Lemonade', m11_d:'Freshly squeezed lemonade with mint, ginger or elderflower.',
+    tag_daily:'Daily', tag_czech:'Czech Cuisine', tag_fit:'Fit', tag_veg:'Vegetarian', tag_classic:'Classic', tag_fresh:'Fresh', tag_baked:'Baked', tag_breakfast:'Breakfast', tag_coffee:'Coffee',
+    atm_label:'Atmosphere', atm_title:'Our world',
+    ph1:'Open Kitchen', ph2:'Fresh Salads', ph3:'Morning Coffee', ph4:'Homemade Bread', ph5:'Daily Soups', ph6:'Local Farmers',
+    hours_label:'Opening Hours', hours_title:'When to find us',
+    day_mon:'Monday', day_tue:'Tuesday', day_wed:'Wednesday', day_thu:'Thursday', day_fri:'Friday', day_sat:'Saturday', day_sun:'Sunday',
+    contact_label:'Contact', c_addr:'Address', c_phone:'Phone', c_web:'Website', c_order:'Delivery', c_order_val:'Wolt · Phone Order', c_cta:'Reserve a Table',
+    footer_tag:'The magic of home cooking in the heart of Prague — fresh every day, different every day.',
+    footer_nav:'Navigation', footer_info:'Information', footer_order:'Orders',
+    footer_hours:'Opening Hours', footer_contact:'Contact', footer_map:'How to get there', footer_wolt:'Wolt Delivery',
+  },
+  de: {
+    nav_home:'Startseite', nav_about:'Über uns', nav_adv:'Vorteile', nav_srv:'Angebote', nav_menu:'Speisekarte', nav_contact:'Kontakt',
+    hero_tag:'✦ Vinohrady · Prag · Seit 2014', hero_t1:'Hausgemachte', hero_t2:'Küche', hero_t3:'Vinohrady',
+    hero_desc:'Frische Zutaten, ehrliches Kochen, gemütliche Atmosphäre',
+    hero_cta1:'Speisekarte', hero_cta2:'Reservierung',
+    hero_scroll:'Scrollen',
+    badge1:'Mo–Fr 7:30–22:00', badge2:'Sa–So 8:00–22:00',
+    about_label:'Über uns', about_title:'Die Magie der Hausküche', about_text:'Home Kitchen ist ein gemütliches Restaurant im Herzen von Vinohrady, wo wir täglich frische Gerichte aus saisonalen Zutaten von lokalen Bauern zubereiten. Industrielles Interieur, freundliches Personal und ein sich ständig änderndes Menü — das ist unser Rezept für einen zufriedenen Gast.',
+    stat1:'Jahre Erfahrung', stat2:'Suppen täglich', stat3:'frische Zutaten', stat4:'Gästebewertung',
+    about_tag:'Täglich frisch',
+    adv_label:'Warum wir', adv_title:'Unsere Vorteile', adv_subtitle:'Wir sind mehr als ein Restaurant — wir sind Ihr täglicher Rückzugsort im geschäftigen Prag.',
+    adv1_title:'Lokale Zutaten', adv1_body:'Wir arbeiten mit lokalen Bauern und Lieferanten zusammen, damit jedes Gericht frisch und köstlich ist.',
+    adv2_title:'Wechselndes Menü', adv2_body:'Jeden Tag bereiten wir neue Suppen, warme Gerichte und Salate zu — Sie werden es nie langweilig finden.',
+    adv3_title:'Toller Kaffee', adv3_body:'Qualitäts-Espresso, Lattes und Kaffeegetränke von erfahrenen Baristas.',
+    adv4_title:'Gemütliche Atmosphäre', adv4_body:'Industrielles Interieur mit Wohnwärme — ideal zum Frühstücken, Mittagessen oder Abend mit Freunden.',
+    adv5_title:'Essenslieferung', adv5_body:'Bestellen Sie über Wolt oder telefonisch — wir liefern Ihr Lieblingsessen nach Hause.',
+    adv6_title:'Gesunde Optionen', adv6_body:'Salate, Fit-Gerichte und vegetarische Varianten — Essen, das Ihnen Energie für den ganzen Tag gibt.',
+    srv_label:'Unsere Angebote', srv_title:'Was wir bieten', srv_desc:'Vom Morgenkaffee mit Croissant über ein nahrhaftes Mittagessen bis zum Abendtreffen — Home Kitchen ist jeden Tag für Sie da.',
+    srv1_name:'Frühstück & Brunch', srv1_desc:'Hausgemachtes Gebäck, Eier, Smoothies, frische Säfte. Der ideale Start in den Tag.',
+    srv2_name:'Tagesmenü', srv2_desc:'Drei Suppensorten, warme Hauptgerichte, frischer Salat — täglich anders, immer köstlich.',
+    srv3_name:'Take Away & Lieferung', srv3_desc:'Bestellungen über Wolt oder telefonisch. Wir verpacken Ihr Lieblingsessen mit Sorgfalt.',
+    srv4_name:'Private Veranstaltungen', srv4_desc:'Firmenfrühstücke, Geburtstagsbrunches, informelle Treffen — wir arrangieren es nach Ihren Wünschen.',
+    menu_label:'Speisekarte', menu_title:'Unsere Auswahl',
+    tab_all:'Alles', tab_soup:'Suppen', tab_main:'Hauptgerichte', tab_salad:'Salate', tab_bread:'Brot & Frühstück', tab_drink:'Getränke',
+    m1_n:'Knoblauchsuppe', m1_d:'Traditionelle Knoblauchsuppe mit Croutons und Käse.',
+    m2_n:'Rinderbrühe', m2_d:'Kräftige Rinderbrühe mit Nudeln und Gemüse.',
+    m3_n:'Svíčková (Rinderfilet)', m3_d:'Klassisches tschechisches Rinderfilet mit Knödeln, Preiselbeeren und Schlagsahne.',
+    m4_n:'Hühnersteak', m4_d:'Gegrillter Hühnersteak mit Kartoffelpüree und Saisongemüse.',
+    m5_n:'Pasta al Pomodoro', m5_d:'Hausgemachte Pasta mit Tomatensauce, Basilikum und Parmesan.',
+    m6_n:'Caesar Salat', m6_d:'Romanasalat, Croutons, Parmesan, hausgemachtes Caesar-Dressing und gegrilltes Huhn.',
+    m7_n:'Saisonsalat', m7_d:'Frisches Gemüse von lokalen Bauern mit Olivenöl und Kräutern.',
+    m8_n:'Hausgemachtes Brot', m8_d:'Frisch gebackenes Sauerteigbrot mit Butter und hausgemachtem Aufstrich.',
+    m9_n:'Eggs Benedict', m9_d:'Eier auf Toast mit Hollandaise, Schinken und frischem Spinat.',
+    m10_n:'Flat White', m10_d:'Perfekt ausgewogener Espresso mit samtiger Milch von einem lokalen Röster.',
+    m11_n:'Hausgemachte Limonade', m11_d:'Frisch gepresste Limonade mit Minze, Ingwer oder Holunder.',
+    tag_daily:'Täglich', tag_czech:'Tschechische Küche', tag_fit:'Fit', tag_veg:'Vegetarisch', tag_classic:'Klassisch', tag_fresh:'Frisch', tag_baked:'Gebacken', tag_breakfast:'Frühstück', tag_coffee:'Kaffee',
+    atm_label:'Atmosphäre', atm_title:'Unsere Welt',
+    ph1:'Offene Küche', ph2:'Frische Salate', ph3:'Morgenkaffee', ph4:'Hausgemachtes Brot', ph5:'Tagessuppen', ph6:'Lokale Bauern',
+    hours_label:'Öffnungszeiten', hours_title:'Wann Sie uns finden',
+    day_mon:'Montag', day_tue:'Dienstag', day_wed:'Mittwoch', day_thu:'Donnerstag', day_fri:'Freitag', day_sat:'Samstag', day_sun:'Sonntag',
+    contact_label:'Kontakt', c_addr:'Adresse', c_phone:'Telefon', c_web:'Webseite', c_order:'Lieferung', c_order_val:'Wolt · Telefonbestellung', c_cta:'Tisch reservieren',
+    footer_tag:'Die Magie der Hausküche im Herzen von Prag — täglich frisch, täglich anders.',
+    footer_nav:'Navigation', footer_info:'Information', footer_order:'Bestellungen',
+    footer_hours:'Öffnungszeiten', footer_contact:'Kontakt', footer_map:'Anfahrt', footer_wolt:'Wolt Lieferung',
+  },
+  ru: {
+    nav_home:'Главная', nav_about:'О нас', nav_adv:'Преимущества', nav_srv:'Услуги', nav_menu:'Меню', nav_contact:'Контакт',
+    hero_tag:'✦ Виноградо · Прага · С 2014', hero_t1:'Домашняя', hero_t2:'кухня', hero_t3:'Виноградо',
+    hero_desc:'Свежие продукты, честная готовка, уютная атмосфера',
+    hero_cta1:'Смотреть меню', hero_cta2:'Бронирование',
+    hero_scroll:'Прокрутить',
+    badge1:'Пн–Пт 7:30–22:00', badge2:'Сб–Вс 8:00–22:00',
+    about_label:'О ресторане', about_title:'Волшебство домашней кухни', about_text:'Home Kitchen — уютный ресторан в сердце Виноград, где каждый день мы готовим свежие блюда из сезонных ингредиентов от местных фермеров. Индустриальный интерьер, дружелюбный персонал и постоянно меняющееся меню — вот наш рецепт счастливого гостя.',
+    stat1:'лет опыта', stat2:'супа ежедневно', stat3:'свежие ингредиенты', stat4:'оценка гостей',
+    about_tag:'Свежее каждый день',
+    adv_label:'Почему мы', adv_title:'Наши преимущества', adv_subtitle:'Мы больше, чем ресторан — мы ваше ежедневное убежище в шумной Праге.',
+    adv1_title:'Местные продукты', adv1_body:'Работаем с местными фермерами и поставщиками, чтобы каждое блюдо было свежим и вкусным.',
+    adv2_title:'Меняющееся меню', adv2_body:'Каждый день готовим новые супы, горячие блюда и салаты — никогда не надоест.',
+    adv3_title:'Отличный кофе', adv3_body:'Качественный эспрессо, латте и кофейные напитки от опытных бариста.',
+    adv4_title:'Уютная атмосфера', adv4_body:'Индустриальный интерьер с домашним теплом — идеально для завтрака, обеда или вечера с друзьями.',
+    adv5_title:'Доставка еды', adv5_body:'Заказывайте через Wolt или по телефону — доставим любимое блюдо прямо домой.',
+    adv6_title:'Здоровый выбор', adv6_body:'Салаты, фит-блюда и вегетарианские варианты — еда, которая даёт энергию на весь день.',
+    srv_label:'Наши услуги', srv_title:'Что мы предлагаем', srv_desc:'От утреннего кофе с круассаном через сытный обед до вечернего отдыха — Home Kitchen здесь для вас каждый день.',
+    srv1_name:'Завтрак & Бранч', srv1_desc:'Домашняя выпечка, яйца, смузи, свежие соки. Идеальное начало дня в приятной атмосфере.',
+    srv2_name:'Дневное меню', srv2_desc:'Три вида супа, горячие блюда, свежий салат — каждый день разное, всегда вкусное.',
+    srv3_name:'С собой & Доставка', srv3_desc:'Заказы через Wolt или по телефону. Упакуем любимое блюдо с заботой.',
+    srv4_name:'Частные мероприятия', srv4_desc:'Корпоративные завтраки, именинные бранчи, неформальные встречи — договоримся индивидуально.',
+    menu_label:'Меню', menu_title:'Наш ассортимент',
+    tab_all:'Всё', tab_soup:'Супы', tab_main:'Горячие блюда', tab_salad:'Салаты', tab_bread:'Выпечка & Завтрак', tab_drink:'Напитки',
+    m1_n:'Чесночный суп', m1_d:'Традиционный чесночный суп с гренками и сыром.',
+    m2_n:'Говяжий бульон', m2_d:'Крепкий говяжий бульон с лапшой и овощами.',
+    m3_n:'Свичкова (Говяжья вырезка)', m3_d:'Классическая чешская говядина в сливочном соусе с клёцками, брусникой и взбитыми сливками.',
+    m4_n:'Куриный стейк', m4_d:'Гриль-стейк из курицы с картофельным пюре и сезонными овощами.',
+    m5_n:'Паста аль Помодоро', m5_d:'Домашняя паста с томатным соусом, базиликом и пармезаном.',
+    m6_n:'Салат Цезарь', m6_d:'Романский салат, гренки, пармезан, домашний соус Цезарь и гриль-курица.',
+    m7_n:'Сезонный салат', m7_d:'Свежие овощи от местных фермеров с оливковым маслом и зеленью.',
+    m8_n:'Домашний хлеб', m8_d:'Свежеиспечённый хлеб на закваске с маслом и домашней намазкой.',
+    m9_n:'Яйца Бенедикт', m9_d:'Яйца на тосте с голландским соусом, ветчиной и свежим шпинатом.',
+    m10_n:'Флэт Уайт', m10_d:'Идеально сбалансированный эспрессо с бархатистым молоком от местного обжарщика.',
+    m11_n:'Домашний лимонад', m11_d:'Свежевыжатый лимонад с мятой, имбирём или бузиной.',
+    tag_daily:'Ежедневно', tag_czech:'Чешская кухня', tag_fit:'Фит', tag_veg:'Вегетарианское', tag_classic:'Классика', tag_fresh:'Свежее', tag_baked:'Выпечка', tag_breakfast:'Завтрак', tag_coffee:'Кофе',
+    atm_label:'Атмосфера', atm_title:'Наш мир',
+    ph1:'Открытая кухня', ph2:'Свежие салаты', ph3:'Утренний кофе', ph4:'Домашняя выпечка', ph5:'Ежедневные супы', ph6:'Местные фермеры',
+    hours_label:'Часы работы', hours_title:'Когда нас найти',
+    day_mon:'Понедельник', day_tue:'Вторник', day_wed:'Среда', day_thu:'Четверг', day_fri:'Пятница', day_sat:'Суббота', day_sun:'Воскресенье',
+    contact_label:'Контакт', c_addr:'Адрес', c_phone:'Телефон', c_web:'Сайт', c_order:'Доставка', c_order_val:'Wolt · Телефонный заказ', c_cta:'Забронировать стол',
+    footer_tag:'Волшебство домашней кухни в сердце Праги — свежее каждый день, разное каждый день.',
+    footer_nav:'Навигация', footer_info:'Информация', footer_order:'Заказы',
+    footer_hours:'Часы работы', footer_contact:'Контакт', footer_map:'Как добраться', footer_wolt:'Wolt Доставка',
+  }
+};
+
+let lang = 'cs';
+function setLang(l) {
+  lang = l;
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.textContent.trim().toLowerCase() === l));
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (t[l][key] !== undefined) el.textContent = t[l][key];
+  });
+  document.documentElement.lang = l;
+}
+</script>
+</body>
+</html>
